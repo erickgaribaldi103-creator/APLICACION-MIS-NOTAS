@@ -1,0 +1,102 @@
+PROYECTO INTEGRADOR: MIS NOTAS
+Programación para Dispositivos Móviles I — UDAX
+Versión: 1.0 | Paquete: com.egame.misnotas
+
+1. DESCRIPCIÓN
+
+Mis Notas es una aplicación Android de notas personales que permite crear, consultar, editar y eliminar notas con título y contenido. Los datos se guardan localmente mediante SQLite, por lo que permanecen disponibles al cerrar la aplicación y no requieren conexión a Internet.
+
+El proyecto fue desarrollado en Android Studio con Kotlin, interfaces XML, ListView, dos Activities e Intents para la navegación y el intercambio de información.
+
+2. CONTENIDO DE LA ENTREGA
+
+- MisNotas/: código fuente, recursos, manifiesto y configuración de Gradle.
+- MisNotas.apk: APK de depuración generado con Android Studio, listo para instalación local compatible.
+- Este archivo: instrucciones de instalación, funcionamiento y pruebas.
+
+Se excluyen las cachés, las carpetas generadas de compilación y local.properties (configuración local del SDK). Android Studio regenera estos archivos según el entorno de desarrollo.
+
+3. INSTALACIÓN DEL APK
+
+En un teléfono Android compatible (Android 6.0, API 23, o superior):
+a) Descomprimir el archivo ZIP y transferir MisNotas.apk al dispositivo.
+b) Abrir el APK desde el administrador de archivos de confianza.
+c) Si Android solicita autorización para instalar aplicaciones desde esa fuente, permitirla únicamente para este APK de confianza y continuar con la instalación. Desactivar el permiso al terminar.
+d) Abrir la aplicación Mis Notas desde el menú de aplicaciones.
+
+La aplicación no requiere una cuenta. Internet solo es necesario para obtener frases externas.
+
+Para instalar en un emulador iniciado, también se puede utilizar Android Debug Bridge (ADB):
+    adb install -r MisNotas.apk
+Ejecutar el comando desde la carpeta que contiene el APK, teniendo adb disponible en el PATH o invocándolo desde platform-tools del SDK.
+
+4. ABRIR Y EJECUTAR EL PROYECTO FUENTE
+
+a) Descomprimir el ZIP en una carpeta sin acentos ni caracteres especiales.
+b) Abrir Android Studio y seleccionar Open. Elegir la carpeta MisNotas.
+c) Configurar el SDK de Android local si se solicita y esperar la sincronización de Gradle. Se requiere conexión a Internet para descargar las dependencias que no estén instaladas.
+d) El proyecto utiliza compileSdk 36, targetSdk 36, minSdk 23, Android Gradle Plugin 8.13.2 y AndroidX Core 1.17.0.
+e) Seleccionar un dispositivo compatible y presionar Run.
+f) Para volver a generar el APK, utilizar Build > Generate Bundle(s) / APK(s) > Generate APK(s), o la opción equivalente según la versión de Android Studio. El APK se genera en app/build/outputs/apk/debug/.
+
+5. FUNCIONAMIENTO Y FUNCIONALIDAD ADICIONAL
+
+- Crear: presionar Nueva nota, escribir título y contenido y guardar.
+- Consultar: seleccionar una nota de la lista para leer su contenido completo.
+- Editar (funcionalidad adicional): seleccionar una nota, presionar Editar nota, modificar sus campos y guardar los cambios. Se reutiliza AddNoteActivity y se actualiza el registro de SQLite mediante su identificador único, sin crear un duplicado.
+- Eliminar: seleccionar una nota, presionar Eliminar nota y confirmar.
+
+La edición completa las cuatro operaciones CRUD (Create, Read, Update, Delete). También se incorporaron validación de campos, confirmación de eliminación y ejecución de operaciones de base de datos y red fuera del hilo principal.
+
+6. SERVICIO EXTERNO DE FRASES
+
+La aplicación consulta la API REST DummyJSON:
+    https://dummyjson.com/quotes/random
+Las frases y sus autores se reciben mediante HTTPS en formato JSON y se muestran en el idioma proporcionado por el servicio, generalmente inglés. Se identifica la fuente como DummyJSON. No se utiliza un servicio de traducción adicional.
+
+Cuando falla la consulta o no hay conexión, se muestra una frase predeterminada en español. Las notas se administran localmente y no se envían al servicio externo.
+
+7. PRUEBAS Y OBSERVACIONES
+
+Se comprobó la compilación exitosa, ejecución en el emulador Android 14, creación, consulta, edición y eliminación de notas, persistencia después de cerrar y reabrir la aplicación, y funcionamiento sin Internet. La consulta a la API devolvió HTTP 200 y mostró frases externas.
+
+En el emulador se utilizó renderizado por software (SwiftShader) para resolver dificultades de arranque gráfico. Durante la revisión de Logcat se observaron mensajes del renderizador OpenGL, sin cierres fatales de la aplicación en las pruebas realizadas. Se realizaron pruebas en un teléfono físico.
+
+El APK entregado es una versión de depuración para fines académicos y no una versión de producción destinada a publicación en Google Play.
+
+
+8. CUMPLIMIENTO DE LOS REQUISITOS DE UDAX
+
+a) Estructura del proyecto.
+El proyecto sigue la estructura estándar de Android Studio: AndroidManifest.xml, código Kotlin en app/src/main/java/com/egame/misnotas, recursos en res, archivos de configuración de Gradle y Gradle Wrapper. Se compiló correctamente y se ejecutó en el emulador Android 14.
+
+b) Programación en Kotlin y estructuras de datos.
+Se utilizaron variables, funciones, condicionales (if), ciclos (while) y listas. La clase Note representa cada nota con su identificador, título y contenido. La función getAllNotes() utiliza una lista mutable (mutableListOf<Note>()) para recuperar las notas, y MainActivity emplea un ArrayAdapter<Note> para mostrarlas.
+
+c) Activities e Intents.
+MainActivity.kt controla la pantalla principal y AddNoteActivity.kt controla la creación y edición de notas. La navegación se realiza mediante Intent y addNoteLauncher, utilizando la Activity Result API. Los datos se intercambian mediante putExtra con EXTRA_ID, EXTRA_TITLE y EXTRA_CONTENT. Al guardar, AddNoteActivity devuelve la información a MainActivity mediante setResult(Activity.RESULT_OK, resultIntent).
+
+d) Interfaz de usuario en XML.
+El archivo activity_main.xml contiene el ListView (notesList) para mostrar las notas, el botón de nueva nota (addNoteButton), la frase motivacional y un mensaje cuando la lista está vacía. El archivo activity_add_note.xml contiene dos EditText (titleInput y contentInput) para capturar el título y el contenido, y un botón (saveNoteButton) para guardar. Se usan LinearLayout y ScrollView según las necesidades de cada pantalla, con textos de interfaz en español definidos en strings.xml.
+
+e) Almacenamiento local y eliminación.
+NoteDatabaseHelper.kt utiliza SQLiteOpenHelper y la base de datos notes.db, con una tabla de notas que contiene id, title y content. Las funciones insertNote(), getAllNotes(), deleteNote() y updateNote() permiten insertar, consultar, eliminar y actualizar registros. La eliminación se realiza desde un cuadro de diálogo con confirmación. En las pruebas las notas permanecieron guardadas al cerrar y reabrir la app, y pudieron administrarse sin Internet.
+
+f) Nombres descriptivos y comentarios.
+Las clases, variables y funciones tienen nombres descriptivos en inglés, como NoteDatabaseHelper, AddNoteActivity, notesAdapter, showNote() y confirmDelete(). El código Kotlin y los layouts XML incluyen comentarios en inglés para explicar las secciones principales. Algunos ejemplos presentes en el proyecto son:
+    // Insert a new note
+    // Retrieve all saved notes
+    // Update an existing note by its ID
+    // Delete a note by its ID
+    // Deserialize the JSON response
+    <!-- Saved notes list -->
+Estos comentarios documentan las operaciones de base de datos, la comunicación entre pantallas, la validación de campos, la consulta externa y la interfaz.
+
+g) Integración de la API externa.
+QuoteService.kt realiza una petición GET a DummyJSON, procesa la respuesta JSON y muestra la frase junto con su autor. AndroidManifest.xml incluye el permiso INTERNET. La consulta se realiza fuera del hilo principal y se mantiene una frase predeterminada en español si el servicio no está disponible. Las frases externas conservan el idioma de origen.
+
+h) Pruebas de estabilidad y Logcat.
+Durante las pruebas se comprobó el funcionamiento de las operaciones de notas y de la API. Logcat registró "HTTP response: 200" y "Quote received successfully". También se observó el mensaje gráfico de OpenGLRenderer "Unable to match the desired swap behavior"; no se observaron cierres fatales durante las pruebas funcionales realizadas. Por ello, no se afirma que Logcat esté completamente libre de mensajes de error del entorno gráfico.
+
+i) Entregable y mejora adicional.
+La entrega consta de un archivo ZIP con el proyecto de Android Studio, el APK de depuración y este documento. Además de las funciones mínimas solicitadas (crear, consultar y eliminar), se implementó la edición de notas existentes, completando las operaciones CRUD sin duplicar registros.

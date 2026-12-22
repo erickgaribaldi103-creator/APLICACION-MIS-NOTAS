@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Application name -->
+    <string name="app_name">Mis Notas</string>
+
+    <!-- Default motivational quote -->
+    <string name="default_quote">
+        Las grandes ideas comienzan con una pequeña nota.
+    </string>
+
+    <!-- Empty notes message -->
+    <string name="empty_notes">
+        Todavía no tienes notas guardadas.
+    </string>
+
+    <!-- Add note button -->
+    <string name="add_note">+ Nueva nota</string>
+
+    <!-- New note screen -->
+    <string name="new_note">Nueva nota</string>
+    <string name="note_title">Título de la nota</string>
+    <string name="note_content">Escribe tu nota aquí</string>
+    <string name="save_note">Guardar nota</string>
+
+    <string name="error_title">Escribe un título</string>
+    <string name="error_content">Escribe el contenido</string>
+
+    <!-- Note operation messages -->
+    <string name="note_saved">Nota guardada correctamente</string>
+    <string name="note_deleted">Nota eliminada correctamente</string>
+    <string name="database_error">Error al acceder a la base de datos</string>
+
+    <!-- Note actions -->
+    <string name="close_note">Cerrar</string>
+    <string name="delete_note">Eliminar nota</string>
+    <string name="cancel">Cancelar</string>
+    <string name="delete_confirmation">
+        ¿Estás seguro de que deseas eliminar esta nota?
+    </string>
+    <!-- Edit note functionality -->
+    <string name="edit_note">Editar nota</string>
+    <string name="update_note">Guardar cambios</string>
+    <string name="note_updated">Nota actualizada correctamente</string>
+
+</resources>
